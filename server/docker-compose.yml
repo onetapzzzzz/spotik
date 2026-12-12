@@ -1,0 +1,75 @@
+# На каждого пользователя свой go-librespot (свой аккаунт Spotify) и своя fifo.
+# Шлюз определяет пользователя по токену из users.json.
+x-librespot: &librespot
+  image: ghcr.io/devgianlu/go-librespot:latest
+  restart: unless-stopped
+  depends_on: [gateway]
+  networks: [internal]
+
+services:
+  gateway:
+    build: ./gateway
+    restart: unless-stopped
+    volumes:
+      - ./users.json:/app/users.json:ro
+      - audio:/run/audio
+    networks: [internal]
+
+  librespot-me:
+    <<: *librespot
+    volumes:
+      - ./librespot/me.yml:/config/config.yml
+      - state-me:/config/state
+      - audio:/run/audio
+    ports:
+      # только для первого входа через SSH-туннель
+      - "127.0.0.1:36842:36842"
+
+  librespot-wife:
+    <<: *librespot
+    volumes:
+      - ./librespot/wife.yml:/config/config.yml
+      - state-wife:/config/state
+      - audio:/run/audio
+    ports:
+      - "127.0.0.1:36843:36843"
+
+  # Spotify иногда «залипает» (отказывает во всех аудиоключах, librespot пишет
+  # "consecutive unplayable tracks"). Помогает только перезапуск, делаем его сами.
+  watchdog:
+    image: docker:cli
+    restart: unless-stopped
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock"]
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          for c in spotik-librespot-me-1 spotik-librespot-wife-1; do
+            if docker logs --since 15s $$c 2>&1 | grep -q "consecutive unplayable"; then
+              echo "restarting $$c"; docker restart $$c >/dev/null; sleep 20
+            fi
+          done
+          sleep 5
+        done
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [gateway]
+    ports: ["8443:8443"]
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+      PUBLIC_IP: ${PUBLIC_IP:?set PUBLIC_IP in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - caddy-data:/data
+    networks: [internal]
+
+volumes:
+  audio:
+  state-me:
+  state-wife:
+  caddy-data:
+
+networks:
+  internal:

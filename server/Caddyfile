@@ -1,0 +1,13 @@
+{
+	# 80/443 заняты другим проектом на этом VPS, слушаем только 8443 с собственным CA
+	auto_https disable_redirects
+	# клиенты, подключающиеся по IP, не шлют SNI
+	default_sni {$PUBLIC_IP}
+}
+
+https://{$DOMAIN}:8443, https://{$PUBLIC_IP}:8443 {
+	tls internal
+	reverse_proxy gateway:8080 {
+		flush_interval -1
+	}
+}

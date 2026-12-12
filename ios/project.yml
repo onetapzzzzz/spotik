@@ -1,0 +1,29 @@
+name: Spotik
+options:
+  bundleIdPrefix: com.aleksandr
+  deploymentTarget:
+    iOS: "18.0"
+settings:
+  base:
+    DEVELOPMENT_TEAM: 44YK55JX8D
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "5.0"
+targets:
+  Spotik:
+    type: application
+    platform: iOS
+    sources: [Spotik]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.aleksandr.spotik
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: NO
+    info:
+      path: Spotik/Info.plist
+      properties:
+        CFBundleDisplayName: Spotik
+        UILaunchScreen: {}
+        # TLS is verified by our own pinning (PinnedSessionDelegate); ATS would reject the private CA
+        NSAppTransportSecurity: {NSAllowsArbitraryLoads: true}
+        UIBackgroundModes: [audio]
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]

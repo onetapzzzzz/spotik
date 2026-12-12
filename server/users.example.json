@@ -1,0 +1,4 @@
+[
+  {"name": "me", "token": "<openssl rand -hex 32>", "librespot": "http://librespot-me:3678", "pipe": "/run/audio/me.pcm"},
+  {"name": "wife", "token": "<openssl rand -hex 32>", "librespot": "http://librespot-wife:3678", "pipe": "/run/audio/wife.pcm"}
+]

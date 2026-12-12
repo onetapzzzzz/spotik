@@ -1,0 +1,27 @@
+# Ключи сверяй с README go-librespot: они иногда меняются.
+device_name: spotik-wife
+device_type: speaker
+bitrate: 320
+
+audio_backend: pipe
+audio_output_pipe: /run/audio/wife.pcm
+audio_output_pipe_format: s16le
+
+# Вход через официальное приложение/аккаунт Spotify (OAuth в браузере).
+# При первом запуске в логах появится ссылка; редирект идёт на localhost:36843,
+# поэтому открой SSH-туннель: ssh -L 36843:localhost:36843 user@vps (см. README).
+zeroconf_enabled: false
+credentials:
+  type: interactive
+  interactive:
+    callback_port: 36843
+
+server:
+  enabled: true
+  address: 0.0.0.0
+  port: 3678
+
+# кэш метаданных нужен для /context/tracks (списки треков плейлиста/альбома/лайков)
+metadata:
+  enabled: true
+  max_tracks: 3000
